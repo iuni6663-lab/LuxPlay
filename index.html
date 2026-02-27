@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>LuxPlay - Premium Streaming</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <style>
+        /* LUXPLAY DESIGN SYSTEM 4.0 
+           Full Responsive & Mobile-First Logic
+        */
+        :root {
+            --lp-red: #e50914;
+            --lp-bg: #08080a;
+            --lp-surface: #121216;
+            --lp-card: #1c1c21;
+            --lp-text: #ffffff;
+            --lp-dim: #9ca3af;
+            --lp-gold: #ffb800;
+            --lp-border: rgba(255, 255, 255, 0.08);
+            --safe-area-bottom: env(safe-area-inset-bottom);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background: var(--lp-bg); color: var(--lp-text); 
+            overflow-x: hidden; scroll-behavior: smooth;
+            -webkit-user-select: none;
+        }
+
+        /* CUSTOM SCROLLBAR */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--lp-red); border-radius: 10px; }
+
+        /* LOADING ENGINE */
+        #lux-loader {
+            position: fixed; inset: 0; z-index: 999999; background: #000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .l-logo { font-family: 'Montserrat'; font-size: 35px; color: var(--lp-red); margin-bottom: 20px; animation: pulse 1.5s infinite; }
+        .l-bar { width: 150px; height: 3px; background: #222; border-radius: 10px; overflow: hidden; }
+        .l-progress { width: 30%; height: 100%; background: var(--lp-red); animation: load 2s infinite ease-in-out; }
+        @keyframes load { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+
+        /* AUTH INTERFACE */
+        #auth-screen {
+            position: fixed; inset: 0; z-index: 500000; background: url('https://images.unsplash.com/photo-1574267432553-4b4628081c31?q=80&w=2066') center/cover;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .auth-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); }
+        .auth-box { position: relative; width: 100%; max-width: 400px; background: var(--lp-surface); padding: 40px; border-radius: 30px; border: 1px solid var(--lp-border); text-align: center; }
+        .auth-input { width: 100%; background: #1a1a20; border: 1px solid var(--lp-border); padding: 18px; border-radius: 15px; color: #fff; margin-bottom: 15px; font-size: 16px; outline: none; }
+        .auth-btn { width: 100%; background: var(--lp-red); color: #fff; padding: 18px; border: none; border-radius: 15px; font-weight: 800; cursor: pointer; transition: 0.3s; }
+
+        /* HEADER & NAVIGATION */
+        .header {
+            position: fixed; top: 0; width: 100%; height: 70px; z-index: 10000;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%; transition: 0.4s;
+        }
+        .header.scrolled { background: rgba(8, 8, 10, 0.95); backdrop-filter: blur(20px); border-bottom: 1px solid var(--lp-border); }
+        .h-logo { font-family: 'Montserrat'; font-size: 24px; color: var(--lp-red); text-decoration: none; }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; height: calc(65px + var(--safe-area-bottom));
+            background: rgba(18, 18, 22, 0.98); border-top: 1px solid var(--lp-border);
+            display: flex; justify-content: space-around; align-items: center;
+            padding-bottom: var(--safe-area-bottom); z-index: 10000;
+        }
+        .nav-item { color: var(--lp-dim); text-decoration: none; text-align: center; font-size: 10px; font-weight: 700; transition: 0.3s; }
+        .nav-item i { font-size: 20px; margin-bottom: 5px; display: block; }
+        .nav-item.active { color: var(--lp-red); }
+
+        /* PAGES SPA */
+        .page { display: none; padding-top: 0px; padding-bottom: 100px; animation: fadeInUp 0.5s ease; }
+        .active-page { display: block; }
+
+        /* HERO SLIDER */
+        .hero-wrap { height: 85vh; width: 100%; }
+        .hero-slide { position: relative; overflow: hidden; }
+        .hero-img { width: 100%; height: 100%; object-fit: cover; }
+        .hero-meta { position: absolute; bottom: 15%; left: 5%; right: 5%; z-index: 5; }
+        .hero-title { font-family: 'Montserrat'; font-size: 40px; font-weight: 900; margin-bottom: 10px; line-height: 1.1; }
+        .hero-tag { display: inline-block; padding: 5px 12px; background: rgba(255,255,255,0.2); border-radius: 5px; font-size: 12px; margin-bottom: 15px; }
+
+        /* MOVIE GRID */
+        .section-title { padding: 25px 5% 15px; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; }
+        .section-title::before { content: ''; width: 4px; height: 20px; background: var(--lp-red); border-radius: 2px; }
+        
+        .grid-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 5%; }
+        @media (min-width: 768px) { .grid-container { grid-template-columns: repeat(6, 1fr); } }
+
+        .lux-card { border-radius: 12px; overflow: hidden; background: var(--lp-card); position: relative; border: 1px solid var(--lp-border); transition: 0.3s; }
+        .lux-card:active { transform: scale(0.95); }
+        .lux-poster { width: 100%; aspect-ratio: 2/3; object-fit: cover; }
+        .lux-rating { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.8); color: var(--lp-gold); font-size: 10px; font-weight: 900; padding: 3px 6px; border-radius: 6px; }
+        .lux-name { padding: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* NEWS SYSTEM */
+        .news-card { margin: 0 5% 20px; background: var(--lp-surface); border-radius: 20px; overflow: hidden; border: 1px solid var(--lp-border); }
+        .news-img { width: 100%; height: 200px; object-fit: cover; }
+        .news-body { padding: 20px; }
+        .news-h { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
+        .news-t { font-size: 14px; color: var(--lp-dim); line-height: 1.5; }
+
+        /* PLAYER OVERLAY (PLYR CUSTOM) */
+        #player-overlay { 
+            position: fixed; inset: 0; z-index: 100000; background: #000; 
+            display: none; flex-direction: column; overflow-y: auto;
+        }
+        .player-header { position: sticky; top: 0; z-index: 10; width: 100%; }
+        .back-circle { position: absolute; top: 20px; left: 20px; z-index: 100; width: 45px; height: 45px; background: rgba(0,0,0,0.5); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        
+        /* SEASON & EPISODE SYSTEM */
+        .series-tabs { display: flex; gap: 10px; overflow-x: auto; padding: 20px 5%; scrollbar-width: none; }
+        .s-tab { background: var(--lp-card); padding: 10px 25px; border-radius: 12px; white-space: nowrap; border: 1px solid var(--lp-border); font-weight: 700; color: var(--lp-dim); }
+        .s-tab.active { background: var(--lp-red); color: #fff; border-color: var(--lp-red); }
+        
+        .ep-list { padding: 0 5% 50px; }
+        .ep-card { display: flex; gap: 15px; background: var(--lp-surface); padding: 12px; border-radius: 15px; margin-bottom: 10px; border: 1px solid transparent; }
+        .ep-card.active { border-color: var(--lp-red); background: rgba(229, 9, 20, 0.05); }
+        .ep-thumb { width: 110px; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; }
+        .ep-info { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .ep-num { font-size: 12px; color: var(--lp-red); font-weight: 800; margin-bottom: 4px; }
+        .ep-name { font-size: 14px; font-weight: 700; }
+
+        /* PROFILE */
+        .prof-header { padding: 80px 5% 40px; text-align: center; background: linear-gradient(180deg, #1a1a20, var(--lp-bg)); }
+        .prof-avatar { width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--lp-red); margin: 0 auto 20px; }
+        .prof-id { display: inline-block; padding: 8px 20px; background: #000; border: 1px dashed var(--lp-gold); border-radius: 50px; color: var(--lp-gold); font-family: monospace; font-size: 18px; }
+
+    </style>
+</head>
+<body>
+
+    <div id="lux-loader">
+        <div class="l-logo">LUXPLAY</div>
+        <div class="l-bar"><div class="l-progress"></div></div>
+    </div>
+
+    <div id="auth-screen" style="display: none;">
+        <div class="auth-overlay"></div>
+        <div class="auth-box animate__animated animate__zoomIn">
+            <div class="l-logo">LUX<span>PLAY</span></div>
+            <p style="color: var(--lp-dim); margin-bottom: 25px;">Premium olamiga xush kelibsiz</p>
+            <input type="email" id="auth-email" class="auth-input" placeholder="Email manzilingiz">
+            <input type="password" id="auth-pass" class="auth-input" placeholder="Maxfiy parol">
+            <button class="auth-btn" onclick="lx.auth.submit()">TIZIMGA KIRISH</button>
+        </div>
+    </div>
+
+    <div id="lux-app" style="display: none;">
+        
+        <header class="header" id="main-header">
+            <a href="#" class="h-logo">LUXPLAY</a>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <i class="fa-solid fa-magnifying-glass" style="font-size: 20px;"></i>
+                <div id="user-badge" style="width: 35px; height: 35px; background: var(--lp-red); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px;">U</div>
+            </div>
+        </header>
+
+        <main id="page-home" class="page active-page">
+            <div class="swiper hero-slider">
+                <div class="swiper-wrapper" id="hero-mount"></div>
+                <div class="swiper-pagination"></div>
+            </div>
+            
+            <div class="section-title">Siz uchun tavsiyalar</div>
+            <div class="grid-container" id="recom-mount"></div>
+
+            <div class="section-title">Yangi seriallar</div>
+            <div class="grid-container" id="series-mount"></div>
+        </main>
+
+        <main id="page-movies" class="page" style="padding-top: 80px;">
+            <div style="padding: 10px 5%; display: flex; gap: 10px;">
+                <select id="f-genre" class="auth-input" style="padding: 10px; font-size: 12px; margin: 0;"><option value="">Barcha Janrlar</option></select>
+                <select id="f-year" class="auth-input" style="padding: 10px; font-size: 12px; margin: 0;"><option value="">Barcha Yillar</option></select>
+            </div>
+            <div class="grid-container" id="all-movies-mount" style="margin-top: 20px;"></div>
+        </main>
+
+        <main id="page-news" class="page" style="padding-top: 80px;">
+            <div class="section-title">Kino olami yangiliklari</div>
+            <div id="news-mount"></div>
+        </main>
+
+        <main id="page-profile" class="page">
+            <div class="prof-header">
+                <div class="prof-avatar" style="background: url('https://wallpapers.com/images/hd/netflix-profile-pictures-1000-x-1000-qo9h82134t9nv0j0.jpg') center/cover;"></div>
+                <h2 id="u-email">user@luxplay.uz</h2>
+                <div class="prof-id" id="u-id">ID: 000000</div>
+                <div style="margin-top: 25px; display: flex; justify-content: center; gap: 15px;">
+                    <button class="auth-btn" style="width: auto; padding: 10px 25px; background: var(--lp-gold); color: #000;" onclick="window.open('https://t.me/LuxPlayAdmin')">PREMIUM SATIB OLISH</button>
+                </div>
+            </div>
+            <div class="section-title">Ko'rilganlar tarixi</div>
+            <div id="history-mount"></div>
+            <div style="padding: 30px 5%;">
+                <button class="auth-btn" style="background: #222;" onclick="lx.auth.logout()">TIZIMDAN CHIQISH</button>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="javascript:void(0)" class="nav-item active" onclick="lx.ui.nav('home')"><i class="fa-solid fa-house"></i><span>Asosiy</span></a>
+            <a href="javascript:void(0)" class="nav-item" onclick="lx.ui.nav('movies')"><i class="fa-solid fa-clapperboard"></i><span>Kinolar</span></a>
+            <a href="javascript:void(0)" class="nav-item" onclick="lx.ui.nav('news')"><i class="fa-solid fa-newspaper"></i><span>Yangilik</span></a>
+            <a href="javascript:void(0)" class="nav-item" onclick="lx.ui.nav('profile')"><i class="fa-solid fa-user-circle"></i><span>Profil</span></a>
+        </nav>
+    </div>
+
+    <div id="player-overlay">
+        <div class="player-header">
+            <div class="back-circle" onclick="lx.player.close()"><i class="fa-solid fa-arrow-left"></i></div>
+            <div style="width: 100%; aspect-ratio: 16/9; background: #000;">
+                <video id="lux-video" playsinline controls></video>
+            </div>
+        </div>
+
+        <div style="padding: 25px 5%;">
+            <h1 id="p-title" style="font-size: 24px; font-weight: 900;">Kino Nomi</h1>
+            <div style="display: flex; gap: 15px; margin: 15px 0; color: var(--lp-gold); font-weight: 800; font-size: 14px;">
+                <span id="p-imdb">★ 0.0</span>
+                <span id="p-year" style="color: var(--lp-dim);">2024</span>
+                <span id="p-genre" style="color: var(--lp-dim);">Janr</span>
+            </div>
+            <p id="p-desc" style="color: var(--lp-dim); font-size: 14px; line-height: 1.6;"></p>
+
+            <div id="series-engine" style="display: none; margin-top: 30px;">
+                <h3 style="margin-bottom: 10px;">Mavsumlar</h3>
+                <div class="series-tabs" id="season-mount"></div>
+                <h3 style="margin-bottom: 15px;">Qismlar</h3>
+                <div class="ep-list" id="ep-mount"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, getDoc, setDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDe7fLRnPV5GLTevr91oLZI59P9Uu-QHIA",
+            authDomain: "luxplay-fca47.firebaseapp.com",
+            projectId: "luxplay-fca47",
+            storageBucket: "luxplay-fca47.firebasestorage.app",
+            messagingSenderId: "365601950324",
+            appId: "1:365601950324:web:b3b6440e565a69b6271f21"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        // Initialize PLYR
+        const plyr = new Plyr('#lux-video', {
+            controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'fullscreen'],
+            tooltips: { controls: true, seek: true }
+        });
+
+        window.lx = {
+            state: {
+                user: null,
+                movies: [],
+                news: [],
+                activeMovie: null,
+                activeSeason: 1,
+                history: JSON.parse(localStorage.getItem('lux_history') || '[]')
+            },
+
+            init: () => {
+                onAuthStateChanged(auth, async (u) => {
+                    document.getElementById('lux-loader').style.display = 'none';
+                    if(u) {
+                        lx.state.user = u;
+                        document.getElementById('auth-screen').style.display = 'none';
+                        document.getElementById('lux-app').style.display = 'block';
+                        
+                        const uDoc = await getDoc(doc(db, "users", u.uid));
+                        if(uDoc.exists()) {
+                            const ud = uDoc.data();
+                            document.getElementById('u-email').innerText = u.email;
+                            document.getElementById('u-id').innerText = "ID: " + ud.id;
+                            document.getElementById('user-badge').innerText = u.email.charAt(0).toUpperCase();
+                        }
+                        lx.data.sync();
+                    } else {
+                        document.getElementById('auth-screen').style.display = 'flex';
+                        document.getElementById('lux-app').style.display = 'none';
+                    }
+                });
+            },
+
+            auth: {
+                submit: async () => {
+                    const e = document.getElementById('auth-email').value;
+                    const p = document.getElementById('auth-pass').value;
+                    if(!e || !p) return;
+                    try {
+                        await signInWithEmailAndPassword(auth, e, p);
+                    } catch {
+                        try {
+                            const res = await createUserWithEmailAndPassword(auth, e, p);
+                            const rid = Math.floor(100000 + Math.random() * 900000);
+                            await setDoc(doc(db, "users", res.user.uid), { email: e, id: rid, isPremium: false });
+                        } catch(err) { alert(err.message); }
+                    }
+                },
+                logout: () => signOut(auth).then(() => location.reload())
+            },
+
+            ui: {
+                nav: (page) => {
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+                    document.getElementById('page-' + page).classList.add('active-page');
+                    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                    event.currentTarget.classList.add('active');
+                    window.scrollTo(0,0);
+                },
+                renderAll: () => {
+                    lx.ui.renderHero();
+                    lx.ui.renderGrid(lx.state.movies.filter(m => m.isRecommended), 'recom-mount');
+                    lx.ui.renderGrid(lx.state.movies.filter(m => m.type === 'series'), 'series-mount');
+                    lx.ui.renderGrid(lx.state.movies, 'all-movies-mount');
+                    lx.ui.renderNews();
+                    lx.ui.renderHistory();
+                },
+                renderHero: () => {
+                    const mount = document.getElementById('hero-mount');
+                    const feats = lx.state.movies.filter(m => m.isFeatured);
+                    mount.innerHTML = feats.map(m => `
+                        <div class="swiper-slide hero-slide" onclick="lx.player.open('${m.id}')">
+                            <img src="${m.poster}" class="hero-img">
+                            <div style="position:absolute; inset:0; background:linear-gradient(0deg, var(--lp-bg) 5%, transparent 70%);"></div>
+                            <div class="hero-meta">
+                                <span class="hero-tag">${m.genre}</span>
+                                <h1 class="hero-title">${m.title}</h1>
+                                <button class="auth-btn" style="width:auto; padding:12px 35px;"><i class="fa-solid fa-play"></i> KO'RISH</button>
+                            </div>
+                        </div>
+                    `).join('');
+                    new Swiper('.hero-slider', { autoplay: true, pagination: { el: '.swiper-pagination', clickable: true } });
+                },
+                renderGrid: (data, target) => {
+                    const mount = document.getElementById(target);
+                    if(!mount) return;
+                    mount.innerHTML = data.map(m => `
+                        <div class="lux-card animate__animated animate__fadeIn" onclick="lx.player.open('${m.id}')">
+                            <img src="${m.poster}" class="lux-poster" loading="lazy">
+                            <div class="lux-rating">★ ${m.imdb}</div>
+                            <div class="lux-name">${m.title}</div>
+                        </div>
+                    `).join('');
+                },
+                renderNews: () => {
+                    const mount = document.getElementById('news-mount');
+                    mount.innerHTML = lx.state.news.map(n => `
+                        <div class="news-card animate__animated animate__fadeInUp">
+                            <img src="${n.image}" class="news-img">
+                            <div class="news-body">
+                                <div class="news-h">${n.title}</div>
+                                <div class="news-t">${n.body}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                },
+                renderHistory: () => {
+                    const mount = document.getElementById('history-mount');
+                    mount.innerHTML = lx.state.history.map(m => `
+                        <div class="ep-card" style="margin: 0 5% 10px;" onclick="lx.player.open('${m.id}')">
+                            <img src="${m.poster}" class="ep-thumb" style="width: 70px;">
+                            <div class="ep-info">
+                                <div class="ep-name">${m.title}</div>
+                                <div class="ep-num">${m.year} • ★ ${m.imdb}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            },
+
+            data: {
+                sync: () => {
+                    onSnapshot(collection(db, "movies"), (snap) => {
+                        lx.state.movies = snap.docs.map(d => ({id: d.id, ...d.data()}));
+                        lx.ui.renderAll();
+                    });
+                    onSnapshot(collection(db, "news"), (snap) => {
+                        lx.state.news = snap.docs.map(d => ({id: d.id, ...d.data()}));
+                        lx.ui.renderNews();
+                    });
+                }
+            },
+
+            player: {
+                open: (id) => {
+                    const m = lx.state.movies.find(x => x.id === id);
+                    if(!m) return;
+                    lx.state.activeMovie = m;
+                    
+                    document.getElementById('player-overlay').style.display = 'flex';
+                    document.getElementById('p-title').innerText = m.title;
+                    document.getElementById('p-imdb').innerText = "★ " + m.imdb;
+                    document.getElementById('p-year').innerText = m.year;
+                    document.getElementById('p-genre').innerText = m.genre;
+                    document.getElementById('p-desc').innerText = m.description;
+
+                    if(m.type === 'series') {
+                        document.getElementById('series-engine').style.display = 'block';
+                        lx.player.renderSeasons(m);
+                    } else {
+                        document.getElementById('series-engine').style.display = 'none';
+                        plyr.source = { type: 'video', sources: [{ src: m.videoUrl, type: 'video/mp4' }] };
+                        plyr.play();
+                    }
+
+                    // History logic
+                    lx.state.history = [m, ...lx.state.history.filter(h => h.id !== m.id)].slice(0, 10);
+                    localStorage.setItem('lux_history', JSON.stringify(lx.state.history));
+                    lx.ui.renderHistory();
+                },
+
+                renderSeasons: (m) => {
+                    const mount = document.getElementById('season-mount');
+                    const seasons = [...new Set(m.episodes.map(e => e.season))];
+                    mount.innerHTML = seasons.map(s => `
+                        <div class="s-tab ${s === lx.state.activeSeason ? 'active' : ''}" onclick="lx.player.setSeason(${s})">Mavsum ${s}</div>
+                    `).join('');
+                    lx.player.renderEpisodes(m, lx.state.activeSeason);
+                },
+
+                setSeason: (s) => {
+                    lx.state.activeSeason = s;
+                    lx.player.renderSeasons(lx.state.activeMovie);
+                },
+
+                renderEpisodes: (m, s) => {
+                    const mount = document.getElementById('ep-mount');
+                    const eps = m.episodes.filter(e => e.season === s);
+                    mount.innerHTML = eps.map(e => `
+                        <div class="ep-card" onclick="lx.player.playVideo('${e.videoUrl}')">
+                            <img src="${e.thumbnail || m.poster}" class="ep-thumb">
+                            <div class="ep-info">
+                                <div class="ep-num">${e.number}-QISM</div>
+                                <div class="ep-name">${e.title}</div>
+                            </div>
+                            <i class="fa-solid fa-play-circle" style="align-self:center; font-size:25px; color:var(--lp-red);"></i>
+                        </div>
+                    `).join('');
+                    if(eps.length > 0) lx.player.playVideo(eps[0].videoUrl);
+                },
+
+                playVideo: (url) => {
+                    plyr.source = { type: 'video', sources: [{ src: url, type: 'video/mp4' }] };
+                    plyr.play();
+                    document.getElementById('player-overlay').scrollTo({top: 0, behavior: 'smooth'});
+                },
+
+                close: () => {
+                    plyr.pause();
+                    document.getElementById('player-overlay').style.display = 'none';
+                }
+            }
+        };
+
+        // Scroll Logic for Header
+        window.onscroll = () => {
+            document.getElementById('main-header').classList.toggle('scrolled', window.scrollY > 50);
+        };
+
+        lx.init();
+
+    </script>
+</body>
+</html>
